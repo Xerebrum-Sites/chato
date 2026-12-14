@@ -8,6 +8,12 @@ ARG NEXT_PUBLIC_API_URL=https://api.axtroos.com
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ARG NEXT_PUBLIC_LANDING_URL
 ENV NEXT_PUBLIC_LANDING_URL=${NEXT_PUBLIC_LANDING_URL}
+# API de la que el build baja el contenido editorial (spec 0001). Sin valor por defecto a propósito:
+# un build de staging sin esta variable no debe caer en la API de producción.
+ARG LANDING_CONTENT_API_URL
+ENV LANDING_CONTENT_API_URL=${LANDING_CONTENT_API_URL}
+ARG LANDING_CONTENT_REQUIRED
+ENV LANDING_CONTENT_REQUIRED=${LANDING_CONTENT_REQUIRED}
 RUN npm run build
 
 FROM nginx:alpine AS runner
