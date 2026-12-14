@@ -266,9 +266,26 @@ mecanismo que impide publicar una landing a medias.
   que lleva `fetchpriority="high"`). Una imagen sin `alt` en un contenido publicado hace fallar el
   build: la plataforma ya lo marca como aviso en su checklist, pero acá es obligatorio para
   accesibilidad y SEO.
-- **Entornos.** `main` se publica en Cloudflare con la API de producción. El build de `staging` en
-  Dokploy debe apuntar a la API de staging; hay que confirmar el valor de `LANDING_CONTENT_API_URL`
-  de cada entorno antes de activar (§ 12).
+- **Entornos.** Hay dos formas de construir la landing y la spec debe cubrir las dos:
+
+  | | Producción (`main`) | Staging (`staging`) |
+  |---|---|---|
+  | Build | Workers Builds, Node 22, `npm run build` | `Dockerfile` en Dokploy (`node:20-alpine`) |
+  | Servidor | Worker con Static Assets | `nginx` con `nginx.conf` |
+  | API del contenido | API de producción (`https://api.axtroos.com` por defecto) | API de staging: `https://staging-api.axtroos.com` |
+  | `_redirects` y `_headers` | Los interpreta Cloudflare | **No los interpreta nginx** |
+
+  Consecuencias:
+  1. El `Dockerfile` hoy fija `NEXT_PUBLIC_API_URL=https://api.axtroos.com` por defecto: un build de
+     staging sin sobrescribirlo leería **producción**. Se agregan `ARG`/`ENV` para
+     `LANDING_CONTENT_API_URL` y `LANDING_CONTENT_REQUIRED`, y el build de staging los fija a la API de
+     staging. Sin esa variable, el build de staging **falla** en vez de caer en producción.
+  2. Si la API de staging no responde, el build de staging falla (comportamiento deseado de
+     `LANDING_CONTENT_REQUIRED=1`). Se documenta en `DEPLOY.md`.
+  3. Para poder probar las redirecciones y las cabeceras antes de producción, el script genera
+     también un `redirects.nginx.conf` (un `map` de ruta vieja a ruta nueva con `return 301`) que
+     `nginx.conf` incluye, y las cabeceras de caché de `/media/*` y `/og/*` se replican en
+     `nginx.conf`. En producción rige solo `_redirects`.
 
 ## 10. UI
 
@@ -333,11 +350,12 @@ Sin contenido publicado, el sitio es idéntico al actual.
 2. **Prebuild con un script** en vez de llamar a la API desde cada página (§ 4).
 3. **Sin página propia de reseñas** y sin promedio calculado (§ 6.2).
 4. **Reseñas sin `Review` ni `AggregateRating`** (§ 7.4).
-5. **Reservar `categoria` y `pagina` como slugs en la plataforma** (cambio chico en el repo de la
-   plataforma, fuera de esta spec).
+5. **Reservar `categoria` y `pagina` como slugs en la plataforma.** Hecho en la plataforma
+   (`slug_reserved` al guardar y al publicar; en casos de éxito, `pagina`).
 6. **Corregir la canonical heredada y crear `robots.txt` y `sitemap.xml` primero** (§ 12, paso 2).
-7. **API de cada entorno:** confirmar el valor de `LANDING_CONTENT_API_URL` para producción y para el
-   build de staging en Dokploy.
+7. **API de cada entorno:** producción usa `https://api.axtroos.com`; staging,
+   `https://staging-api.axtroos.com`. Falta cargar `LANDING_CONTENT_API_URL` con esos valores en
+   Dokploy (staging) y en Workers Builds (producción) al activar (§ 9).
 
 ## 14. Criterios de aceptación
 

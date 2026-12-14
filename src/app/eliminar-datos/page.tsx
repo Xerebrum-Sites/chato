@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Eliminación de datos – Axtroos",
   description:
     "Cómo solicitar la eliminación de tus datos personales en Axtroos, incluidos los datos obtenidos a través de Instagram, Messenger y WhatsApp.",
+  alternates: { canonical: "/eliminar-datos/" },
 };
 
 const UPDATED = "21 de julio de 2026";
