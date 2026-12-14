@@ -41,16 +41,14 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-image-preview": "large" },
   },
-  alternates: {
-    canonical: SITE_URL,
-  },
+  // Sin `alternates.canonical` ni `openGraph.url` globales: cada página declara los suyos.
+  // Una canonical heredada haría que todas las páginas se declararan copia de la home.
   icons: {
     icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
     shortcut: ["/icon.svg"],
   },
   openGraph: {
     type: "website",
-    url: SITE_URL,
     siteName: "Axtroos",
     locale: "es_419",
     title: "Axtroos – Conversaciones que impulsan equipos",

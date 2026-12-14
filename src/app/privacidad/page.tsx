@@ -5,6 +5,7 @@ import { URLS, EMAILS } from "@/lib/config";
 export const metadata: Metadata = {
   title: "Política de Privacidad – Axtroos",
   description: "Política de privacidad de Axtroos. Conocé cómo recopilamos, usamos y protegemos tus datos.",
+  alternates: { canonical: "/privacidad/" },
 };
 
 const UPDATED = "16 de noviembre de 2026";

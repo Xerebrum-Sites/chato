@@ -12,6 +12,11 @@ import { InfinityTrails } from "@/components/atoms/InfinityTrails";
 import { Reveal } from "@/components/atoms/Reveal";
 import { URLS } from "@/lib/config";
 import { TrialCopy } from "@/components/atoms/TrialCopy";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 /**
  * Home liviana: muestra "un poco de todo" con enlaces profundos a cada sección,

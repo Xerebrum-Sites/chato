@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Términos y Condiciones – Axtroos",
   description:
     "Términos y condiciones de uso de Axtroos: cuentas, suscripción y facturación, uso aceptable, inteligencia artificial, integraciones y responsabilidad.",
+  alternates: { canonical: "/terminos/" },
 };
 
 const UPDATED = "16 de noviembre de 2026";
