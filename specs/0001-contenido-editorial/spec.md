@@ -90,8 +90,8 @@ desde cada página porque:
 
 | Variable | Uso | Por defecto |
 |---|---|---|
-| `LANDING_CONTENT_API_URL` | Origen de la API que se lee | `URLS.api` de `src/lib/config.ts` |
-| `LANDING_CONTENT_REQUIRED` | `1` hace fallar el build si la API no responde; `0` genera el sitio sin contenido editorial | `1` en producción |
+| `LANDING_CONTENT_API_URL` | Origen de la API que se lee | `NEXT_PUBLIC_API_URL` y, si tampoco está, `https://api.axtroos.com` (el valor de `URLS.api` en `src/lib/config.ts`) |
+| `LANDING_CONTENT_REQUIRED` | `1` hace fallar el build si la API no responde; `0` genera el sitio sin contenido editorial. Los datos inválidos fallan siempre, con cualquiera de los dos | `1` (falla cerrado). `0` es para trabajar en local sin la API |
 
 No hay secretos: el snapshot es público. El Deploy Hook que dispara el build lo guarda la plataforma,
 no esta landing.
@@ -278,8 +278,9 @@ mecanismo que impide publicar una landing a medias.
   Consecuencias:
   1. El `Dockerfile` hoy fija `NEXT_PUBLIC_API_URL=https://api.axtroos.com` por defecto: un build de
      staging sin sobrescribirlo leería **producción**. Se agregan `ARG`/`ENV` para
-     `LANDING_CONTENT_API_URL` y `LANDING_CONTENT_REQUIRED`, y el build de staging los fija a la API de
-     staging. Sin esa variable, el build de staging **falla** en vez de caer en producción.
+     `LANDING_CONTENT_API_URL` y `LANDING_CONTENT_REQUIRED` (sin valor por defecto), y el build de staging los fija a la API de
+     staging. Si `LANDING_CONTENT_API_URL` falta, el script usa `NEXT_PUBLIC_API_URL`, que en staging
+     también apunta a la API de staging; solo si ninguna está definida cae en la de producción.
   2. Si la API de staging no responde, el build de staging falla (comportamiento deseado de
      `LANDING_CONTENT_REQUIRED=1`). Se documenta en `DEPLOY.md`.
   3. Para poder probar las redirecciones y las cabeceras antes de producción, el script genera
@@ -308,7 +309,8 @@ Tailwind 4, fuente Inter). Piezas nuevas:
 
 La landing no tiene suite de pruebas hoy. Se agrega lo mínimo que protege el contrato:
 
-- **Unitarias** (`vitest`, solo para `src/lib/editorial/`): normalización del snapshot, recorte de
+- **Unitarias** (`vitest` 4, que acepta Node 20 del `Dockerfile` de staging; la 5 exige Node 22; solo
+  para `src/lib/editorial/`; `npm test`): normalización del snapshot, recorte de
   descripciones, armado de canonical y `hreflang`, generación de `_redirects`, detección de cadenas,
   ciclos y rutas duplicadas, y rechazo de claves internas.
 - **Fixtures:** un snapshot de ejemplo mínimo y uno con todos los datos opcionales presentes y

@@ -20,6 +20,11 @@
 # production
 /build
 
+# contenido editorial generado por scripts/fetch-content.mjs (no se versiona)
+/.content/
+/public/media/
+/public/_redirects
+
 # misc
 .DS_Store
 *.pem
