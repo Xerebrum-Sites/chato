@@ -42,6 +42,7 @@ describe("runPipeline", () => {
     expect(written.posts[0].cover.url).toBe(`/media/${IMAGE_NAMES[1]}`);
     expect(readdirSync(paths.media).sort()).toEqual([...IMAGE_NAMES].sort());
     expect(readFileSync(paths.redirects, "utf8")).toContain("/blog/atender-whatsapp/ /blog/atender-por-whatsapp/ 301");
+    expect(readFileSync(paths.nginxRedirects, "utf8")).toContain('"/blog/atender-whatsapp/" "/blog/atender-por-whatsapp/";');
   });
 
   it("con un snapshot vacío escribe el snapshot y ningún _redirects ni imágenes", async () => {
@@ -50,6 +51,8 @@ describe("runPipeline", () => {
     expect(result).toMatchObject({ posts: 0, images: 0, skipped: false });
     expect(existsSync(paths.snapshot)).toBe(true);
     expect(existsSync(paths.redirects)).toBe(false);
+    // El map de nginx existe siempre: el COPY del Dockerfile y el `if` de nginx.conf lo necesitan.
+    expect(readFileSync(paths.nginxRedirects, "utf8")).toContain("map $uri $axtroos_redirect");
   });
 
   it("borra lo generado por un build anterior", async () => {

@@ -18,6 +18,8 @@ RUN npm run build
 
 FROM nginx:alpine AS runner
 COPY --from=builder /app/out /usr/share/nginx/html
+# El `map` de redirecciones va antes (orden alfabético) que el server que lo consulta.
+COPY --from=builder /app/.content/redirects.nginx.conf /etc/nginx/conf.d/00-redirects.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
