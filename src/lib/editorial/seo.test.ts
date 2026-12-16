@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fullSnapshot } from "./__fixtures__/snapshots.mjs";
+import { ogFileName } from "./og.mjs";
 import { buildRss } from "./rss";
 import {
   canonicalFor,
@@ -92,8 +93,22 @@ describe("metadatos de página", () => {
     expect(meta.description).toBe("Ahora todo en un solo lugar.");
   });
 
-  it("sin imagen propia usa la imagen social del sitio", () => {
+  it("sin imagen propia usa la imagen social generada en el build", () => {
     const meta = pageMetadata(site, page(site, "/novedades/bandeja-unificada/"), ctx);
+    const image = (meta.openGraph as { images: { url: string; width: number; height: number }[] }).images[0];
+    expect(image.url).toBe(`https://axtroos.com/og/${ogFileName("Bandeja unificada", "Novedades")}`);
+    expect(image).toMatchObject({ width: 1200, height: 630 });
+  });
+
+  it("un caso sin portada usa la imagen generada y no el logo de la empresa", () => {
+    const meta = pageMetadata(site, page(site, "/casos-de-exito/clinica-sur/"), ctx);
+    expect((meta.openGraph as { images: { url: string }[] }).images[0].url).toBe(
+      `https://axtroos.com/og/${ogFileName("Clínica Sur ordena su agenda", "Caso de éxito")}`,
+    );
+  });
+
+  it("un índice usa la imagen social del sitio", () => {
+    const meta = pageMetadata(site, page(site, "/blog/"), ctx);
     expect((meta.openGraph as { images: { url: string }[] }).images[0].url).toBe("https://axtroos.com/og-axtroos-v3.png");
   });
 

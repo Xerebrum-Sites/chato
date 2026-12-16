@@ -7,6 +7,7 @@
  *   .content/snapshot.json   snapshot validado, con las imágenes apuntando a /media/<nombre>
  *   public/media/<nombre>    imágenes descargadas
  *   public/_redirects        301 de los slugs cambiados (solo si hay)
+ *   .content/redirects.nginx.conf  lo mismo para el nginx de staging (siempre; sin reglas si no hay)
  */
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -21,7 +22,7 @@ import {
   validateSnapshot,
 } from "./contract.mjs";
 import { FetchError, fetchOk } from "./http.mjs";
-import { buildRedirectsFile } from "./redirects.mjs";
+import { buildNginxRedirectsFile, buildRedirectsFile } from "./redirects.mjs";
 
 /** Tamaño máximo de una imagen (el mismo tope de subida de la plataforma). */
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
@@ -41,6 +42,7 @@ export function outputPaths(root) {
     snapshot: join(root, ".content", "snapshot.json"),
     media: join(root, "public", "media"),
     redirects: join(root, "public", "_redirects"),
+    nginxRedirects: join(root, ".content", "redirects.nginx.conf"),
   };
 }
 
@@ -106,6 +108,7 @@ export async function runPipeline({ apiUrl, required, root, locale = "es", http 
     if (!(error instanceof FetchError)) throw error;
     if (required) throw new ContentError([`La API de contenido no responde: ${error.message}`]);
     await writeFile(paths.snapshot, JSON.stringify(emptySnapshot()));
+    await writeFile(paths.nginxRedirects, buildNginxRedirectsFile([]));
     return {
       posts: 0, stories: 0, reviews: 0, redirects: 0, images: 0, skipped: true,
       warnings: [`La API de contenido no responde y el contenido es opcional: ${error.message}`],
@@ -128,6 +131,7 @@ export async function runPipeline({ apiUrl, required, root, locale = "es", http 
   await writeFile(paths.snapshot, JSON.stringify(rewriteAssetUrls(snapshot)));
   const redirects = buildRedirectsFile(snapshot.redirects);
   if (redirects) await writeFile(paths.redirects, redirects);
+  await writeFile(paths.nginxRedirects, buildNginxRedirectsFile(snapshot.redirects));
 
   return {
     posts: snapshot.posts.length,

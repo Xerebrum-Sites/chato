@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "og": "node scripts/generate-og.mjs",
+    "og:content": "node scripts/generate-content-og.mjs",
     "content": "node scripts/fetch-content.mjs",
-    "build": "node scripts/fetch-content.mjs && node scripts/generate-og.mjs && next build",
+    "build": "node scripts/fetch-content.mjs && node scripts/generate-og.mjs && node scripts/generate-content-og.mjs && next build && node scripts/finalize-build.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -28,6 +29,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.2.6",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.12"
