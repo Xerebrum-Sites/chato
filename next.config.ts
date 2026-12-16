@@ -1,7 +1,39 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
+
+/**
+ * Rutas editoriales condicionadas al contenido (spec 0001 § 6.1).
+ *
+ * Con `output: "export"`, una ruta dinámica sin parámetros es un error de build ("missing
+ * generateStaticParams"). Como el contenido sale de `.content/snapshot.json`, las rutas editoriales
+ * viven en archivos con extensión propia y solo se registran si hay con qué generarlas:
+ *   - `page.editorial.tsx`: blog, novedades, casos, categorías y autores (si hay algo publicado)
+ *   - `route.feed-blog.ts`: `/rss.xml` (si hay artículos)
+ *   - `route.feed-novedades.ts`: `/novedades/rss.xml` (si hay novedades)
+ * Sin contenido, ninguna existe y el sitio es idéntico al de siempre.
+ */
+function editorialExtensions(): string[] {
+  const file = join(process.cwd(), ".content", "snapshot.json");
+  if (!existsSync(file)) return [];
+  const snapshot = JSON.parse(readFileSync(file, "utf8")) as {
+    posts?: { kind: string }[];
+    stories?: unknown[];
+  };
+  const posts = snapshot.posts ?? [];
+  const articles = posts.some((p) => p.kind === "article");
+  const releases = posts.some((p) => p.kind === "release_note");
+  const stories = (snapshot.stories ?? []).length > 0;
+  return [
+    ...(articles || releases || stories ? ["editorial.tsx"] : []),
+    ...(articles ? ["feed-blog.ts"] : []),
+    ...(releases ? ["feed-novedades.ts"] : []),
+  ];
+}
 
 const nextConfig: NextConfig = {
   output: "export",
+  pageExtensions: ["tsx", "ts", "jsx", "js", ...editorialExtensions()],
   trailingSlash: true,
   images: {
     unoptimized: true,

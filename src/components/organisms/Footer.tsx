@@ -9,7 +9,15 @@ const legalLinks = [
   { label: "Eliminación de datos", href: "/eliminar-datos/" },
 ];
 
-export function Footer() {
+interface FooterProps {
+  /** Secciones editoriales con contenido (blog, novedades, casos de éxito); vacío si no hay. */
+  extraLinks?: { label: string; href: string }[];
+}
+
+export function Footer({ extraLinks = [] }: FooterProps) {
+  const columns = footerNav.map((col) =>
+    col.title === "Empresa" ? { ...col, links: [...extraLinks, ...col.links] } : col,
+  );
   return (
     <footer className="footer-atmosphere relative overflow-hidden text-white/60">
       <div className="actros-grid absolute inset-0 opacity-25" aria-hidden="true" />
@@ -36,7 +44,7 @@ export function Footer() {
           </div>
 
           {/* Columnas de navegación */}
-          {footerNav.map((col) => (
+          {columns.map((col) => (
             <div key={col.title}>
               <h3 className="text-white font-semibold text-sm mb-4">{col.title}</h3>
               <ul className="space-y-3">

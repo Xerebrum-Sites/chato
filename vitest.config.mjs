@@ -4,7 +4,7 @@ import { defineConfig } from "vitest/config";
 // sobre el build con scripts/verify-seo.mjs.
 export default defineConfig({
   test: {
-    include: ["src/lib/editorial/**/*.test.mjs"],
+    include: ["src/lib/editorial/**/*.test.{mjs,ts}"],
     environment: "node",
   },
 });

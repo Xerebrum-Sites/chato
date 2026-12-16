@@ -13,6 +13,9 @@ import { Reveal } from "@/components/atoms/Reveal";
 import { URLS } from "@/lib/config";
 import { TrialCopy } from "@/components/atoms/TrialCopy";
 import type { Metadata } from "next";
+import { ReviewsBand } from "@/components/organisms/ReviewsBand";
+import { featuredReviews } from "@/lib/editorial/site";
+import { getSite } from "@/lib/editorial/store";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -23,6 +26,7 @@ export const metadata: Metadata = {
  * clara sobre cómo funciona el producto y dónde está el valor.
  */
 export default function Home() {
+  const site = getSite();
   return (
     <>
       <Hero />
@@ -32,6 +36,7 @@ export default function Home() {
       <HowItWorks />
       <HumanValueBand />
       <IndustriesTeaser />
+      <ReviewsBand reviews={featuredReviews(site.snapshot)} locale={site.snapshot.locale.code} />
       <CtaSection />
     </>
   );

@@ -376,3 +376,16 @@ Sin contenido publicado, el sitio es idéntico al actual.
 - [ ] Ninguna clave interna del § 8 llega al HTML.
 - [ ] Las imágenes se sirven desde `axtroos.com/media/…` con caché inmutable.
 - [ ] No aparece `heychato.com` en ninguna página, canonical, sitemap, RSS ni enlace.
+
+## 15. Notas de implementación (páginas, entrega 2)
+
+Decisiones que se tomaron al implementar las páginas y que matizan lo anterior:
+
+- **Una sola ruta para todo el contenido.** Las páginas editoriales salen de `src/app/(marketing)/[...path]/page.editorial.tsx`, que resuelve cada página por su `path` del snapshot. Con `output: "export"`, una ruta dinámica con `generateStaticParams` vacío **es un error de build**, y sin contenido publicado no habría parámetros. Por eso los archivos de rutas editoriales llevan una extensión propia (`page.editorial.tsx`, `route.feed-blog.ts`, `route.feed-novedades.ts`) que `next.config.ts` registra en `pageExtensions` **solo si el snapshot trae contenido que generar**. Sin contenido, esas rutas no existen y el sitio queda idéntico al anterior (probado). `/blog/`, `/novedades/` y `/casos-de-exito/` existen cada una solo si tiene contenido.
+- **Títulos del cuerpo.** En vez de «bajar un nivel» fijo, el título más alto que use el cuerpo pasa a `h2` y los demás conservan su jerarquía relativa (sin saltos de nivel). Las secciones de un caso arrancan en `h3`. La tabla de contenido usa los títulos de ese nivel más alto y aparece con 3 o más.
+- **Etiquetas.** Se muestran como texto: la § 6.1 no define rutas de etiquetas, así que no se enlazan.
+- **Imágenes dentro del Markdown.** No se renderizan: las imágenes de una publicación son las del snapshot (portada, logo, foto), que el build valida con `alt` y dimensiones.
+- **Paginación.** Blog, categorías y autores se paginan de a 12; el índice de novedades y el de casos de éxito muestran todo en una página.
+- **Navegación.** Los enlaces a las secciones aparecen solo si la sección tiene contenido. En la barra superior se ven desde el ancho `xl`; en pantallas menores están en el menú móvil y en el pie.
+- **Video de un caso.** Solo se incrusta YouTube (dominio sin cookies) y Vimeo; cualquier otra URL es un enlace.
+- **Pendiente para la entrega 3:** imagen social generada para publicaciones sin imagen (hoy usan la del sitio), `public/_headers` para `/media/*` y `/og/*` (el archivo existe en `main` pero no en `staging`), `redirects.nginx.conf` y cabeceras en `nginx.conf`, y notas en `DEPLOY.md`.
