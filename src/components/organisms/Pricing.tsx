@@ -221,6 +221,7 @@ export function Pricing() {
               <h2 className="text-2xl font-bold">{WORKSTATION_NAME}</h2>
               <p className="mt-1 text-sm text-gray-600">Precio de la estación de trabajo</p>
               <p className="mt-5 font-bold">{available ? <>{currency} $ <span className="text-3xl">{format(monthlyDisplay!)}</span> /mes</> : loading ? "Cargando…" : "Precio por confirmar"}</p>
+              {currency === "ARS" && <p className="mt-2 text-sm text-gray-600">Los cobros procesados por Rebill se realizan en pesos argentinos.</p>}
               {annual && available && annualBase != null && <p className="mt-1 text-sm text-gray-600">{money(annualBase)} al año{plan?.annual_discount_pct ? " · " + plan.annual_discount_pct + "% de ahorro en Workstation" : ""}</p>}
             </div>
             {(["credits", "storage"] as const).map(family => {

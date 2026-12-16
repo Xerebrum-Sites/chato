@@ -1,13 +1,23 @@
-name = "chato-site"
-compatibility_date = "2024-09-23"
-compatibility_flags = ["nodejs_compat"]
+name = "axtroos-landing"
+compatibility_date = "2026-11-14"
+workers_dev = true
 
-[build]
-command = "npm run build"
+[assets]
+directory = "./out"
+not_found_handling = "404-page"
 
 [[routes]]
-pattern = "chato.app/*"
-zone_name = "chato.app"
+pattern = "axtroos.com/*"
+zone_name = "axtroos.com"
 
-[vars]
-ENVIRONMENT = "production"
+[[routes]]
+pattern = "www.axtroos.com/*"
+zone_name = "axtroos.com"
+
+[[routes]]
+pattern = "heychato.com/*"
+zone_name = "heychato.com"
+
+[[routes]]
+pattern = "www.heychato.com/*"
+zone_name = "heychato.com"

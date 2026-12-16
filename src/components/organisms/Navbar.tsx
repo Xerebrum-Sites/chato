@@ -30,6 +30,10 @@ interface NavbarProps {
 
 export function Navbar({ extraLinks = [] }: NavbarProps) {
   const pathname = usePathname();
+  return <Navigation key={pathname} pathname={pathname} />;
+}
+
+function Navigation({ pathname }: { pathname: string }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -55,11 +59,6 @@ export function Navbar({ extraLinks = [] }: NavbarProps) {
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
-
-  useEffect(() => {
-    setOpen(null);
-    setMobileOpen(false);
-  }, [pathname]);
 
   // Cerrar con Escape
   useEffect(() => {
