@@ -23,7 +23,12 @@ const panelMotion = {
   transition: { duration: 0.18, ease: EASE },
 };
 
-export function Navbar() {
+interface NavbarProps {
+  /** Secciones editoriales con contenido (blog, novedades, casos de éxito); vacío si no hay. */
+  extraLinks?: { label: string; href: string }[];
+}
+
+export function Navbar({ extraLinks = [] }: NavbarProps) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState<MenuKey | null>(null);
@@ -228,6 +233,19 @@ export function Navbar() {
               </Link>
             </li>
           ))}
+          {/* Contenido editorial: en la barra solo desde `xl`; en pantallas menores están en el menú móvil y el pie. */}
+          {extraLinks.map((link) => (
+            <li key={link.href} className="hidden xl:block">
+              <Link
+                href={link.href}
+                className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${
+                  solid ? "text-gray-600 hover:text-violet-600 hover:bg-violet-50" : "text-white/85 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
         </ul>
 
         {/* CTAs */}
@@ -283,7 +301,7 @@ export function Navbar() {
                 links={solutionLinks}
                 onNavigate={() => setMobileOpen(false)}
               />
-              {topLevelLinks.map((link) => (
+              {[...topLevelLinks, ...extraLinks].map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}

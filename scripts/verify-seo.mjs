@@ -44,6 +44,19 @@ const urlPath = (file) => {
 const indexable = [];
 let origin = null;
 
+// `heychato.com` ya no existe para Axtroos: no puede aparecer en ninguna página ni feed.
+function scanForRetiredDomain(dir) {
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name);
+    if (statSync(full).isDirectory()) {
+      if (name !== "_next" && name !== "media") scanForRetiredDomain(full);
+    } else if (/\.(html|xml|txt)$/.test(name) && /heychato/i.test(readFileSync(full, "utf8"))) {
+      fail(relative(OUT, full).split(sep).join("/"), "menciona heychato");
+    }
+  }
+}
+scanForRetiredDomain(OUT);
+
 for (const file of htmlFiles(OUT)) {
   const path = urlPath(file);
   const html = readFileSync(file, "utf8");
@@ -77,6 +90,11 @@ for (const file of htmlFiles(OUT)) {
       JSON.parse(m[1]);
     } catch {
       fail(path, "JSON-LD inválido");
+    }
+    // Spec 0001 § 7.4: las reseñas y testimonios no se marcan; Google no muestra estrellas por
+    // reseñas que una empresa publica sobre sí misma y marcarlas arriesga una acción manual.
+    if (/"@type":\s*"(Review|AggregateRating|Rating)"/.test(m[1])) {
+      fail(path, "el JSON-LD no puede incluir Review ni AggregateRating");
     }
   }
 }
