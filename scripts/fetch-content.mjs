@@ -30,7 +30,7 @@ try {
   const result = await runPipeline({ apiUrl, required, root });
   for (const warning of result.warnings) console.warn(`[contenido] aviso: ${warning}`);
   if (result.skipped) {
-    console.log("[contenido] Sitio sin contenido editorial.");
+    console.log("[contenido] Sitio sin contenido editorial ni textos legales: no publicar este build.");
   } else {
     console.log(
       `[contenido] OK: ${result.posts} publicaciones, ${result.stories} casos, ` +

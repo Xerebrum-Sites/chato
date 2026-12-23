@@ -146,6 +146,22 @@ export interface Review {
   story_id?: string | null;
 }
 
+export type LegalDocument = "terms" | "privacy";
+export type LegalAudience = "ar" | "intl";
+
+export interface LegalText {
+  document: LegalDocument;
+  /** Contrataciones en Argentina o en el resto del mundo: el titular del servicio es otro. */
+  audience: LegalAudience;
+  locale: string;
+  path: string;
+  title: string;
+  body_md: string;
+  /** `AAAA-MM-DD`. */
+  updated_on: string;
+  version: number;
+}
+
 export interface Redirect {
   from: string;
   to: string;
@@ -160,6 +176,7 @@ export interface Snapshot {
   posts: Post[];
   stories: Story[];
   reviews: Review[];
+  legal: LegalText[];
   redirects: Redirect[];
   redirect_problems: unknown[];
 }

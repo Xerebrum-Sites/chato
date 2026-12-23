@@ -20,6 +20,7 @@ const EMPTY: Snapshot = {
   posts: [],
   stories: [],
   reviews: [],
+  legal: [],
   redirects: [],
   redirect_problems: [],
 };
