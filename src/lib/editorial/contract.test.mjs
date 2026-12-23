@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fullSnapshot, minimalSnapshot } from "./__fixtures__/snapshots.mjs";
+import { fullSnapshot, legalText, minimalSnapshot } from "./__fixtures__/snapshots.mjs";
 import {
   assetName,
   collectAssets,
@@ -276,5 +276,43 @@ describe("findKeys", () => {
       "a[0].focus_keyword",
       "b.source_note",
     ]);
+  });
+});
+
+describe("textos legales", () => {
+  const withLegal = (legal) => validateSnapshot({ ...minimalSnapshot(), legal });
+  const base = [legalText("terms", "ar", "es"), legalText("privacy", "ar", "es")];
+
+  it("acepta las dos versiones en los dos idiomas", () => {
+    const all = ["terms", "privacy"].flatMap((document) =>
+      ["ar", "intl"].flatMap((audience) =>
+        ["es", "en"].map((locale) => legalText(document, audience, locale)),
+      ),
+    );
+    expect(withLegal(all)).toEqual({ problems: [], warnings: [] });
+  });
+
+  it("no publica un sitio sin términos o sin privacidad", () => {
+    expect(withLegal(undefined).problems[0]).toContain('"legal" falta');
+    expect(withLegal([]).problems).toHaveLength(2);
+    expect(withLegal([base[0]]).problems).toEqual(["Falta publicar el texto legal privacy/ar/es."]);
+  });
+
+  it("avisa y sigue con un idioma que la landing no tiene", () => {
+    const { problems, warnings } = withLegal([...base, legalText("terms", "intl", "pt")]);
+    expect(problems).toEqual([]);
+    expect(warnings).toHaveLength(1);
+  });
+
+  it.each([
+    [{ path: "/otra/" }, "debería ser /terminos/"],
+    [{ body_md: "" }, "falta body_md"],
+    [{ body_md: "<script>x</script>" }, "HTML crudo"],
+    [{ updated_on: null }, "falta updated_on"],
+    [{ document: "cookies" }, "documento desconocido"],
+    [{ audience: "br" }, "audiencia desconocida"],
+  ])("rechaza %j", (override, message) => {
+    const { problems } = withLegal([...base, { ...legalText("terms", "intl", "es"), ...override }]);
+    expect(problems.join()).toContain(message);
   });
 });

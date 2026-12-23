@@ -43,6 +43,16 @@ const RESERVED_STORY_SLUGS = new Set(["pagina"]);
 /** Una ruta de redirección vieja: solo caracteres que `_redirects` no interpreta como patrón. */
 const REDIRECT_PATH = /^\/[A-Za-z0-9\-_./~%]*$/;
 
+/**
+ * Textos legales (spec 0002): la página de cada documento por idioma. Las direcciones están
+ * registradas en Meta y en el pie del sitio, así que se comprueban y no se aceptan otras.
+ */
+export const LEGAL_PATHS = {
+  terms: { es: "/terminos/", en: "/en/terms/" },
+  privacy: { es: "/privacidad/", en: "/en/privacy/" },
+};
+const LEGAL_AUDIENCES = ["ar", "intl"];
+
 /** Snapshot vacío: lo que se usa cuando el contenido es opcional y la API no respondió. */
 export function emptySnapshot() {
   return {
@@ -55,6 +65,7 @@ export function emptySnapshot() {
     posts: [],
     stories: [],
     reviews: [],
+    legal: [],
     redirects: [],
     redirect_problems: [],
   };
@@ -322,6 +333,8 @@ export function validateSnapshot(snapshot) {
     }
   });
 
+  checkLegal(snapshot.legal, checkMarkdown, problem, warnings);
+
   // 8. Imágenes: nombre válido y, si se muestran, con alt y dimensiones.
   for (const { asset, where, role } of collectAssets(snapshot)) {
     if (!assetName(asset.url)) {
@@ -339,6 +352,44 @@ export function validateSnapshot(snapshot) {
   checkRedirects(snapshot.redirects, livePaths, problem, warnings);
 
   return { problems, warnings };
+}
+
+/**
+ * Textos legales: el sitio nunca se publica sin términos ni privacidad en español para Argentina.
+ * Un idioma que la landing todavía no tiene se avisa y se ignora.
+ */
+function checkLegal(legal, checkMarkdown, problem, warnings) {
+  if (!Array.isArray(legal)) {
+    return problem('"legal" falta o no es una lista: la plataforma no entrega los textos legales.');
+  }
+  const seen = new Set();
+  legal.forEach((item, i) => {
+    const key = `${item?.document}/${item?.audience}/${item?.locale}`;
+    const label = `legal[${i}] (${key})`;
+    const paths = LEGAL_PATHS[item?.document];
+    if (!paths) return problem(`${label}: documento desconocido.`);
+    if (!LEGAL_AUDIENCES.includes(item.audience)) return problem(`${label}: audiencia desconocida.`);
+    if (!paths[item.locale]) {
+      warnings.push(`${label}: la landing no tiene páginas en ese idioma; se ignora.`);
+      return;
+    }
+    if (seen.has(key)) problem(`${label}: está duplicado.`);
+    seen.add(key);
+    if (item.path !== paths[item.locale]) {
+      problem(`${label}: la ruta ${JSON.stringify(item.path)} debería ser ${paths[item.locale]}.`);
+    }
+    if (!isText(item.title)) problem(`${label}: falta title.`);
+    if (!isText(item.body_md)) problem(`${label}: falta body_md.`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(item.updated_on ?? "")) {
+      problem(`${label}: falta updated_on o no es una fecha.`);
+    }
+    checkMarkdown(label, item, ["body_md"]);
+  });
+  for (const document of Object.keys(LEGAL_PATHS)) {
+    if (!seen.has(`${document}/ar/es`)) {
+      problem(`Falta publicar el texto legal ${document}/ar/es.`);
+    }
+  }
 }
 
 /** Redirecciones: forma válida, destino vivo, sin cadenas ni ciclos y dentro del límite. */

@@ -2,6 +2,21 @@
 
 const hex = (char) => char.repeat(32);
 
+/** Un texto legal como lo entrega la API. */
+export function legalText(document, audience, locale) {
+  const slug = { terms: { es: "terminos", en: "en/terms" }, privacy: { es: "privacidad", en: "en/privacy" } };
+  return {
+    document,
+    audience,
+    locale,
+    path: `/${slug[document][locale] ?? `${locale}/${document}`}/`,
+    title: `${document} ${audience} ${locale}`,
+    body_md: "Introducción.\n\n## 1. Uno\n\nTexto.",
+    updated_on: "2026-11-16",
+    version: 1,
+  };
+}
+
 /** Sin contenido publicado: lo que devuelve la API antes de cargar nada. */
 export function minimalSnapshot() {
   return {
@@ -13,6 +28,7 @@ export function minimalSnapshot() {
     posts: [],
     stories: [],
     reviews: [],
+    legal: [legalText("terms", "ar", "es"), legalText("privacy", "ar", "es")],
     redirects: [],
     redirect_problems: [],
   };
