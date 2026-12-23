@@ -5,6 +5,7 @@
  */
 import type { Metadata } from "next";
 import { getMessages, type Messages } from "./messages";
+import { generatedOgImage } from "./og.mjs";
 import {
   SECTION_PATHS,
   authorPath,
@@ -23,7 +24,7 @@ export interface SeoContext {
   siteUrl: string;
   locale: LocaleInfo;
   siteName: string;
-  /** Imagen social cuando una publicación no trae ninguna. */
+  /** Imagen social de las páginas que no son una publicación (inicio, índices, categorías, autores). */
   defaultImage: ImageAsset;
 }
 
@@ -162,7 +163,7 @@ export function seoFor(site: Site, page: PageRef, ctx: SeoContext, messages: Mes
         description: truncateDescription(post.seo?.description || post.excerpt || firstParagraph(post.body_md)),
         path: post.path,
         seo: post.seo,
-        image: imageFor(ctx, post.seo?.og_image, post.cover),
+        image: imageFor(ctx, post.seo?.og_image, post.cover, generatedOgImage(post.kind, post.title, ctx.locale.code)),
         type: "article",
         alternates: post.alternates,
         publishedTime: post.published_at,
@@ -179,7 +180,7 @@ export function seoFor(site: Site, page: PageRef, ctx: SeoContext, messages: Mes
         description: truncateDescription(story.seo?.description || story.summary || firstParagraph(story.body_md)),
         path: story.path,
         seo: story.seo,
-        image: imageFor(ctx, story.seo?.og_image, story.cover, story.company?.logo),
+        image: imageFor(ctx, story.seo?.og_image, story.cover, generatedOgImage("story", story.title, ctx.locale.code)),
         type: "article",
         alternates: story.alternates,
         publishedTime: story.published_at,

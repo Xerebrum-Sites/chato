@@ -24,6 +24,7 @@
 /.content/
 /public/media/
 /public/_redirects
+/public/og/
 
 # misc
 .DS_Store
