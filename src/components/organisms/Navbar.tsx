@@ -30,10 +30,10 @@ interface NavbarProps {
 
 export function Navbar({ extraLinks = [] }: NavbarProps) {
   const pathname = usePathname();
-  return <Navigation key={pathname} pathname={pathname} />;
+  return <Navigation key={pathname} pathname={pathname} extraLinks={extraLinks} />;
 }
 
-function Navigation({ pathname }: { pathname: string }) {
+function Navigation({ pathname, extraLinks }: { pathname: string; extraLinks: NonNullable<NavbarProps["extraLinks"]> }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
