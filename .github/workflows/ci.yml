@@ -1,0 +1,59 @@
+name: CI
+
+# Verifica que la landing compile antes de fusionar. Nació de un caso real: al sincronizar `main`
+# en `staging` el texto del merge salió limpio, pero `tsc` y el build fallaban, y nada lo detectó
+# hasta intentar construir. Ahora lo detecta la PR.
+on:
+  pull_request:
+    branches: [staging, main]
+  push:
+    branches: [staging, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: Verificar (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # 22: Cloudflare Workers Builds (producción). 20: imagen de staging (Dockerfile).
+        node: [22, 20]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Tipos (tsc)
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      # Build sin contenido editorial: la API apunta a un puerto cerrado y el contenido es opcional,
+      # así que la CI no depende de ninguna API externa. Cubre `next build`, la generación de
+      # imágenes sociales base y `finalize-build`. El build con contenido real se prueba en staging.
+      - name: Build (sin contenido editorial)
+        env:
+          LANDING_CONTENT_API_URL: http://127.0.0.1:9
+          LANDING_CONTENT_REQUIRED: "0"
+        run: npm run build
+
+      - name: Verificar SEO del build
+        run: npm run verify:seo
