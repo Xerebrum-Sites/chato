@@ -6,6 +6,12 @@ En Workers Builds, conectar `Xerebrum-Sites/chato`, seleccionar `main` como rama
 
 La configuración no modifica dominios: validar primero el Worker en su URL temporal y trasladar los hostnames de la landing por separado, manteniendo disponible el origen anterior para rollback. No tocar el dominio ni el Worker del centro de ayuda. Las respuestas de la URL temporal llevan `X-Robots-Tag: noindex`.
 
+## Dominio de la landing
+
+El único dominio de la landing es `axtroos.com` (y `www.axtroos.com`).
+
+`heychato.com` dejó de existir para Axtroos (dic 2026): es un dominio sin uso y sin relación con el producto. La landing ya no tiene rutas en esa zona. No usarlo en configuración, canonical, Open Graph, sitemap, enlaces, correos ni contenido; si aparece alguna referencia, se elimina.
+
 Para probar localmente: `npm ci && npm run build`, seguido de `npx --yes wrangler@4.151.3 dev`. Para desarrollo habitual, `npm run dev`. Las APIs usadas por la landing deben apuntar al entorno adecuado y permitir el origen correspondiente.
 
 ## Contenido editorial (blog, novedades, casos de éxito y reseñas)
