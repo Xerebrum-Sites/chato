@@ -49,3 +49,6 @@ next-env.d.ts
 
 # Wrangler local state
 /.wrangler/
+
+# estado del script de contenido de prueba en staging (ids creados)
+/scripts/.seed-staging-content.state.json
