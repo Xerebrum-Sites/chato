@@ -268,6 +268,7 @@ export function validateSnapshot(snapshot) {
     if (item.modified_at && Number.isNaN(Date.parse(item.modified_at))) {
       problem(`${label}: modified_at no es una fecha válida.`);
     }
+    // La plataforma manda `null` cuando no hay canonical propia: es lo mismo que no mandarla.
     const canonical = item.seo?.canonical_url;
     if (canonical != null && !/^https:\/\/[^\s]+$/.test(canonical)) {
       problem(`${label}: seo.canonical_url debe ser una URL https absoluta.`);
@@ -312,6 +313,13 @@ export function validateSnapshot(snapshot) {
       } else claimPath(story.path, label);
     }
     if (!isText(story.company?.name)) problem(`${label}: falta company.name.`);
+    // Los catálogos llegan como objetos ya traducidos; un texto suelto rompería la página.
+    for (const field of ["customer_type", "employee_range"]) {
+      const option = story[field];
+      if (option != null && !(isObject(option) && isText(option.label))) {
+        problem(`${label}: ${field} debe ser un objeto con label.`);
+      }
+    }
     checkMarkdown(label, story, ["challenge_md", "solution_md", "results_md", "body_md"]);
     checkRefs(label, story);
   });

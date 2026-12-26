@@ -9,8 +9,8 @@ export interface ImageAsset {
   mime_type?: string;
   width?: number;
   height?: number;
-  alt?: string;
-  caption?: string;
+  alt?: string | null;
+  caption?: string | null;
 }
 
 export interface LocaleInfo {
@@ -45,18 +45,19 @@ export interface Author {
   id: string;
   slug: string;
   name: string;
-  role_title?: string;
-  bio?: string;
-  links?: Record<string, string>;
-  photo?: ImageAsset;
+  role_title?: string | null;
+  bio?: string | null;
+  links?: Record<string, string> | null;
+  photo?: ImageAsset | null;
 }
 
 export interface Seo {
-  title?: string;
-  description?: string;
-  canonical_url?: string;
+  // La plataforma manda `null` en lo que no se completó en el backoffice.
+  title?: string | null;
+  description?: string | null;
+  canonical_url?: string | null;
   noindex?: boolean;
-  og_image?: ImageAsset;
+  og_image?: ImageAsset | null;
 }
 
 export interface Alternate {
@@ -80,9 +81,10 @@ export interface Post {
   primary_category_id?: string | null;
   category_ids?: string[];
   tag_ids?: string[];
-  author?: Author;
-  cover?: ImageAsset;
-  pillar_page?: boolean;
+  author?: Author | null;
+  cover?: ImageAsset | null;
+  /** Página pilar a la que apunta la publicación (clave de la plataforma), o `null`. */
+  pillar_page?: string | null;
   is_featured?: boolean;
   seo?: Seo;
   alternates?: Alternate[];
@@ -112,8 +114,10 @@ export interface Story {
     website_url?: string;
     customer_since?: string;
   };
-  customer_type?: { key: string; label: string } | null;
-  employee_range?: { key: string; label: string; min: number; max: number | null } | null;
+  /** Opción del catálogo, ya traducida. */
+  customer_type?: { key: string; label: string; description?: string } | null;
+  /** Opción del catálogo, ya traducida; `max` falta si el rango no tiene tope. */
+  employee_range?: { key: string; label: string; min?: number; max?: number | null } | null;
   industry_tag_id?: string;
   primary_category_id?: string | null;
   category_ids?: string[];

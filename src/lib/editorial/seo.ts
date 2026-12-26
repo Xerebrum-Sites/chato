@@ -72,7 +72,7 @@ export function languageAlternates(
   return languages;
 }
 
-function imageFor(ctx: SeoContext, ...candidates: (ImageAsset | undefined)[]): ImageAsset {
+function imageFor(ctx: SeoContext, ...candidates: (ImageAsset | null | undefined)[]): ImageAsset {
   return candidates.find((c) => c?.url) ?? ctx.defaultImage;
 }
 
@@ -333,7 +333,7 @@ export function pageJsonLd(site: Site, page: PageRef, ctx: SeoContext): Record<s
           name: post.author.name,
           ...(post.author.role_title ? { jobTitle: post.author.role_title } : {}),
           ...(site.authors.has(post.author.slug) ? { url: absoluteUrl(ctx, authorPath(post.author.slug)) } : {}),
-          ...sameAs(post.author.links),
+          ...sameAs(post.author.links ?? undefined),
         }
       : publisher;
     return [

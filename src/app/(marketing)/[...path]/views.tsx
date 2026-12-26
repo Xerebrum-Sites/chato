@@ -86,7 +86,7 @@ function ListingView({ site, page, ctx }: ViewProps) {
       ? messages.blog.intro
       : page.kind === "category"
         ? page.category.description
-        : page.author.bio;
+        : (page.author.bio ?? undefined);
 
   // Categorías para seguir navegando: en el índice, las de primer nivel; en una categoría, sus hijas.
   const siblings = (site.snapshot.categories ?? []).filter(

@@ -102,6 +102,8 @@ export function fullSnapshot() {
       published_at: "2026-12-03T10:00:00+00:00",
       modified_at: "2026-12-03T10:00:00+00:00",
       company: { name: "Clínica Sur", logo: image("d", "Logo de Clínica Sur") },
+      customer_type: { key: "pyme", label: "Pyme" },
+      employee_range: { key: "6-20", label: "6 a 20 personas", min: 6, max: 20 },
       person: { name: "Lucía", role: "Directora", photo: image("e", "Lucía") },
       quote: "Cambió nuestro día a día.",
       metrics: [{ value: "-40%", label: "tiempo de respuesta" }],

@@ -165,6 +165,25 @@ describe("validateSnapshot: lo que debe frenar el build", () => {
     expect(text).toContain("heychato");
     expect(text).toContain("canonical_url");
   });
+
+  it("acepta `null` en los campos opcionales de seo, como los manda la plataforma", () => {
+    const snapshot = fullSnapshot();
+    for (const post of snapshot.posts) {
+      post.seo = { ...post.seo, canonical_url: null, og_image: null, title: null, description: null };
+    }
+    expect(problemsOf(snapshot)).toEqual([]);
+  });
+
+  it("exige que los catálogos del caso lleguen como objetos con label", () => {
+    const snapshot = fullSnapshot();
+    snapshot.stories[0].employee_range = "6 a 20 personas";
+    const text = problemsOf(snapshot).join("\n");
+    expect(text).toContain("employee_range debe ser un objeto con label");
+
+    const ok = fullSnapshot();
+    ok.stories[0].customer_type = null;
+    expect(problemsOf(ok)).toEqual([]);
+  });
 });
 
 describe("validateSnapshot: redirecciones", () => {
