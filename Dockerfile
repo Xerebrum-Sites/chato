@@ -14,6 +14,9 @@ ARG LANDING_CONTENT_API_URL
 ENV LANDING_CONTENT_API_URL=${LANDING_CONTENT_API_URL}
 ARG LANDING_CONTENT_REQUIRED
 ENV LANDING_CONTENT_REQUIRED=${LANDING_CONTENT_REQUIRED}
+# Publicar contenido no cambia el código ni los build args: sin esto Docker reutiliza el build
+# anterior. ADD consulta la API en cada despliegue e invalida la caché solo si la respuesta cambió.
+ADD ["${LANDING_CONTENT_API_URL:-${NEXT_PUBLIC_API_URL}}/api/landing/public/snapshot?locale=es", "/tmp/landing-content.json"]
 RUN npm run build
 
 FROM nginx:alpine AS runner
