@@ -269,7 +269,7 @@ export function validateSnapshot(snapshot) {
       problem(`${label}: modified_at no es una fecha válida.`);
     }
     const canonical = item.seo?.canonical_url;
-    if (canonical !== undefined && !/^https:\/\/[^\s]+$/.test(canonical)) {
+    if (canonical != null && !/^https:\/\/[^\s]+$/.test(canonical)) {
       problem(`${label}: seo.canonical_url debe ser una URL https absoluta.`);
     }
   };

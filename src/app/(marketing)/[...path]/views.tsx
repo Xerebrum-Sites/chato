@@ -223,7 +223,7 @@ function StoryView({ site, page, ctx }: ViewProps) {
   const since = story.company?.customer_since?.slice(0, 4);
   const facts: { label: string; value: string }[] = [
     ...(industry ? [{ label: t.industry, value: industry }] : []),
-    ...(story.employee_range ? [{ label: t.employees, value: story.employee_range }] : []),
+    ...(story.employee_range ? [{ label: t.employees, value: story.employee_range.label }] : []),
     ...(since ? [{ label: "", value: t.customerSince(since) }] : []),
   ];
   const embed = videoEmbedUrl(story.video_url);
