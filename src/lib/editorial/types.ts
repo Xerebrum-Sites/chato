@@ -112,8 +112,8 @@ export interface Story {
     website_url?: string;
     customer_since?: string;
   };
-  customer_type?: string;
-  employee_range?: string;
+  customer_type?: { key: string; label: string } | null;
+  employee_range?: { key: string; label: string; min: number; max: number | null } | null;
   industry_tag_id?: string;
   primary_category_id?: string | null;
   category_ids?: string[];

@@ -316,3 +316,11 @@ describe("textos legales", () => {
     expect(problems.join()).toContain(message);
   });
 });
+
+describe("canonical opcional", () => {
+  it("acepta el null que manda la API cuando no se cargó ninguna", () => {
+    const snapshot = fullSnapshot();
+    snapshot.posts[0].seo.canonical_url = null;
+    expect(problemsOf(snapshot)).toEqual([]);
+  });
+});
