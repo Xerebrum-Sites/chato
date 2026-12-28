@@ -279,6 +279,24 @@ describe("imágenes", () => {
     ]);
   });
 
+  it("incluye la portada del caso, que se descarga y exige alt y dimensiones como cualquier imagen de contenido", () => {
+    const snapshot = fullSnapshot();
+    snapshot.stories[0].cover = {
+      url: `/api/landing/public/assets/${"f".repeat(32)}.png`,
+      mime_type: "image/png",
+      width: 1600,
+      height: 900,
+      alt: "Equipo de Clínica Sur",
+    };
+    const roles = collectAssets(snapshot).map(({ where, role }) => `${where}:${role}`);
+    expect(roles).toContain("stories[0].cover:content");
+    expect(problemsOf(snapshot)).toEqual([]);
+    expect(rewriteAssetUrls(snapshot).stories[0].cover.url).toBe(`/media/${"f".repeat(32)}.png`);
+
+    delete snapshot.stories[0].cover.alt;
+    expect(problemsOf(snapshot).join()).toContain("texto alternativo");
+  });
+
   it("reescribe las URLs a /media/ sin tocar el original ni otros campos", () => {
     const original = fullSnapshot();
     const copy = rewriteAssetUrls(original);
