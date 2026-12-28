@@ -5,6 +5,8 @@ import {
   buildSite,
   extractHeadings,
   featuredReviews,
+  featuredStories,
+  navSections,
   pagePath,
   pageCount,
   relatedPosts,
@@ -16,7 +18,7 @@ import {
   tableOfContents,
   trailCategory,
 } from "./site";
-import type { Post, Snapshot } from "./types";
+import type { Post, Snapshot, Story } from "./types";
 
 const full = () => fullSnapshot() as unknown as Snapshot;
 
@@ -203,6 +205,63 @@ describe("reseñas y enlaces", () => {
       { label: "Blog", href: "/blog/" },
       { label: "Casos de éxito", href: "/casos-de-exito/" },
     ]);
+  });
+});
+
+const navLabels = {
+  blog: "Blog",
+  releases: "Novedades",
+  stories: "Casos de éxito",
+  resources: "Recursos",
+  hints: { blog: "Guías", releases: "Lo nuevo", stories: "Clientes" },
+};
+
+describe("agrupación del menú", () => {
+  it("sin contenido no hay grupo ni casos", () => {
+    expect(navSections({ has: { blog: false, releases: false, stories: false } }, navLabels)).toEqual({
+      stories: null,
+      resources: null,
+    });
+  });
+
+  it("los casos van aparte y blog y novedades dentro de Recursos", () => {
+    const nav = navSections({ has: { blog: true, releases: true, stories: true } }, navLabels);
+    expect(nav.stories).toEqual({ label: "Casos de éxito", href: "/casos-de-exito/", description: "Clientes" });
+    expect(nav.resources?.label).toBe("Recursos");
+    expect(nav.resources?.links.map((l) => l.href)).toEqual(["/blog/", "/novedades/"]);
+  });
+
+  it("el grupo solo lista las secciones con contenido y no existe si no queda ninguna", () => {
+    const soloNovedades = navSections({ has: { blog: false, releases: true, stories: false } }, navLabels);
+    expect(soloNovedades.resources?.links.map((l) => l.href)).toEqual(["/novedades/"]);
+    const soloCasos = navSections({ has: { blog: false, releases: false, stories: true } }, navLabels);
+    expect(soloCasos.resources).toBeNull();
+    expect(soloCasos.stories?.href).toBe("/casos-de-exito/");
+  });
+});
+
+describe("casos en la home", () => {
+  const story = (n: number, extra: Partial<Story> = {}): Story => ({
+    id: `s-${n}`,
+    slug: `caso-${n}`,
+    path: `/casos-de-exito/caso-${n}/`,
+    title: `Caso ${n}`,
+    published_at: `2026-11-${String(n).padStart(2, "0")}T10:00:00+00:00`,
+    ...extra,
+  });
+  const site = (stories: Story[]) => buildSite({ ...(minimalSnapshot() as unknown as Snapshot), stories });
+
+  it("sin casos no devuelve nada", () => {
+    expect(featuredStories(site([]))).toEqual([]);
+  });
+
+  it("pone primero los destacados y luego los más nuevos", () => {
+    const shown = featuredStories(site([story(1), story(2, { is_featured: true }), story(3), story(4)]));
+    expect(shown.map((s) => s.slug)).toEqual(["caso-2", "caso-4", "caso-3"]);
+  });
+
+  it("respeta el límite", () => {
+    expect(featuredStories(site([story(1), story(2), story(3)]), 2)).toHaveLength(2);
   });
 });
 

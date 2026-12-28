@@ -2,9 +2,10 @@
  * Textos de la interfaz del contenido editorial, por idioma (spec § 6.3).
  * Ninguna plantilla escribe estos textos a mano: los pide con `getMessages(locale)`.
  */
+import type { NavLabels } from "./site";
 
 export interface Messages {
-  nav: { blog: string; releases: string; stories: string };
+  nav: NavLabels;
   blog: { title: string; description: string; heading: string; intro: string };
   releases: { title: string; description: string; heading: string; intro: string };
   stories: { title: string; description: string; heading: string; intro: string };
@@ -51,7 +52,17 @@ export interface Messages {
 }
 
 const es: Messages = {
-  nav: { blog: "Blog", releases: "Novedades", stories: "Casos de éxito" },
+  nav: {
+    blog: "Blog",
+    releases: "Novedades",
+    stories: "Casos de éxito",
+    resources: "Recursos",
+    hints: {
+      blog: "Guías e ideas para atender mejor",
+      releases: "Lo último que sumamos a la plataforma",
+      stories: "Cómo equipos reales usan Axtroos",
+    },
+  },
   blog: {
     title: "Blog",
     description: "Guías, ideas y buenas prácticas para atender mejor a tus clientes y ordenar la operación de tu equipo.",

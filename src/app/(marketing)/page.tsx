@@ -14,7 +14,8 @@ import { URLS } from "@/lib/config";
 import { TrialCopy } from "@/components/atoms/TrialCopy";
 import type { Metadata } from "next";
 import { ReviewsBand } from "@/components/organisms/ReviewsBand";
-import { featuredReviews } from "@/lib/editorial/site";
+import { featuredReviews, featuredStories } from "@/lib/editorial/site";
+import { StoriesShowcase } from "@/components/organisms/StoriesShowcase";
 import { getSite } from "@/lib/editorial/store";
 
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ export default function Home() {
       <HowItWorks />
       <HumanValueBand />
       <IndustriesTeaser />
+      <StoriesShowcase stories={featuredStories(site)} locale={site.snapshot.locale.code} />
       <ReviewsBand reviews={featuredReviews(site.snapshot)} locale={site.snapshot.locale.code} />
       <CtaSection />
     </>
