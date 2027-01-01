@@ -126,6 +126,7 @@ export function collectAssets(snapshot) {
     add(post.seo?.og_image, `posts[${i}].seo.og_image`, "og");
   });
   (snapshot.stories ?? []).forEach((story, i) => {
+    add(story.cover, `stories[${i}].cover`, "content");
     add(story.company?.logo, `stories[${i}].company.logo`, "content");
     add(story.person?.photo, `stories[${i}].person.photo`, "content");
     add(story.seo?.og_image, `stories[${i}].seo.og_image`, "og");

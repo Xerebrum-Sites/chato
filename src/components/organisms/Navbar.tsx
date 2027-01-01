@@ -1,18 +1,22 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { Fragment, useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, Menu, X, ArrowRight } from "lucide-react";
+import { ChevronDown, Menu, X, ArrowRight, Star } from "lucide-react";
 import { Button } from "@/components/atoms/Button";
 import { IconBadge } from "@/components/atoms/IconBadge";
 import { ChannelIcon } from "@/components/atoms/ChannelIcon";
 import { productLinks, solutionLinks, topLevelLinks } from "@/lib/nav";
 import { supportedChannels } from "@/lib/content";
 import { URLS } from "@/lib/config";
+import type { NavItem } from "@/lib/editorial/site";
 
-type MenuKey = "producto" | "soluciones";
+type MenuKey = "producto" | "soluciones" | "recursos";
+
+/** El grupo "Recursos" se ubica justo antes de este enlace. */
+const CONTACT_HREF = "/contacto/";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -24,16 +28,22 @@ const panelMotion = {
 };
 
 interface NavbarProps {
-  /** Secciones editoriales con contenido (blog, novedades, casos de éxito); vacío si no hay. */
-  extraLinks?: { label: string; href: string }[];
+  /** Casos de éxito: se muestra dentro de Producto. `null` si no hay casos publicados. */
+  stories?: NavItem | null;
+  /** Grupo "Recursos" (blog, novedades y lo que se sume). `null` si no tiene contenido. */
+  resources?: { label: string; links: NavItem[] } | null;
 }
 
-export function Navbar({ extraLinks = [] }: NavbarProps) {
+export function Navbar({ stories = null, resources = null }: NavbarProps) {
   const pathname = usePathname();
-  return <Navigation key={pathname} pathname={pathname} extraLinks={extraLinks} />;
+  return <Navigation key={pathname} pathname={pathname} stories={stories} resources={resources} />;
 }
 
-function Navigation({ pathname, extraLinks }: { pathname: string; extraLinks: NonNullable<NavbarProps["extraLinks"]> }) {
+function Navigation({
+  pathname,
+  stories,
+  resources,
+}: { pathname: string } & Required<NavbarProps>) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState<MenuKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -144,6 +154,26 @@ function Navigation({ pathname, extraLinks }: { pathname: string; extraLinks: No
                         </Link>
                       ))}
                     </div>
+                    {stories && (
+                      <div className="px-3 pb-3">
+                        <Link
+                          href={stories.href}
+                          onClick={() => setOpen(null)}
+                          className="flex items-center gap-3 rounded-xl bg-violet-50/70 px-4 py-3 hover:bg-violet-100 transition-colors group/item"
+                        >
+                          <IconBadge icon={Star} size="sm" />
+                          <span>
+                            <span className="block text-sm font-semibold text-gray-900 group-hover/item:text-violet-700">
+                              {stories.label}
+                            </span>
+                            {stories.description && (
+                              <span className="block text-xs text-gray-500 mt-0.5 leading-snug">{stories.description}</span>
+                            )}
+                          </span>
+                          <ArrowRight className="ml-auto w-4 h-4 text-violet-600" strokeWidth={2} />
+                        </Link>
+                      </div>
+                    )}
                     <div className="flex items-center justify-between gap-4 bg-gray-50 border-t border-gray-100 px-5 py-3.5">
                       <div className="flex items-center gap-2.5">
                         <span className="text-xs font-medium text-gray-500">Centralizás:</span>
@@ -221,29 +251,59 @@ function Navigation({ pathname, extraLinks }: { pathname: string; extraLinks: No
 
           {/* Top-level directos */}
           {topLevelLinks.map((link) => (
-            <li key={link.href}>
-              <Link
-                href={link.href}
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${
-                  solid ? "text-gray-600 hover:text-violet-600 hover:bg-violet-50" : "text-white/85 hover:text-white hover:bg-white/10"
-                }`}
-              >
-                {link.label}
-              </Link>
-            </li>
-          ))}
-          {/* Contenido editorial: en la barra solo desde `xl`; en pantallas menores están en el menú móvil y el pie. */}
-          {extraLinks.map((link) => (
-            <li key={link.href} className="hidden xl:block">
-              <Link
-                href={link.href}
-                className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${
-                  solid ? "text-gray-600 hover:text-violet-600 hover:bg-violet-50" : "text-white/85 hover:text-white hover:bg-white/10"
-                }`}
-              >
-                {link.label}
-              </Link>
-            </li>
+            <Fragment key={link.href}>
+              {/* Recursos: contenido de lectura agrupado (blog, novedades y lo que se sume), antes de Contacto. */}
+              {link.href === CONTACT_HREF && resources && (
+                <li
+                  className="relative"
+                  onMouseEnter={() => openMenu("recursos")}
+                  onPointerEnter={() => openMenu("recursos")}
+                  onPointerLeave={() => setOpen(null)}
+                >
+                  <MenuTrigger
+                    label={resources.label}
+                    expanded={open === "recursos"}
+                    inverted={!solid}
+                    onClick={() => openMenu("recursos")}
+                  />
+                  <AnimatePresence>
+                    {open === "recursos" && (
+                      <motion.div {...panelMotion} onPointerEnter={() => openMenu("recursos")} className="absolute left-0 top-[calc(100%-1px)] z-[60] pt-3">
+                        <div className="w-[320px] rounded-2xl border border-gray-100 bg-white shadow-xl shadow-gray-200/50 overflow-hidden">
+                          <div className="p-3 space-y-1">
+                            {resources.links.map((item) => (
+                              <Link
+                                key={item.href}
+                                href={item.href}
+                                onClick={() => setOpen(null)}
+                                className="block rounded-xl p-3 hover:bg-violet-50 transition-colors group/item"
+                              >
+                                <span className="block text-sm font-semibold text-gray-900 group-hover/item:text-violet-700">
+                                  {item.label}
+                                </span>
+                                {item.description && (
+                                  <span className="block text-xs text-gray-500 mt-0.5 leading-snug">{item.description}</span>
+                                )}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              )}
+              <li>
+                <Link
+                  href={link.href}
+                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-150 ${
+                    solid ? "text-gray-600 hover:text-violet-600 hover:bg-violet-50" : "text-white/85 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              </li>
+            </Fragment>
           ))}
         </ul>
 
@@ -289,7 +349,7 @@ function Navigation({ pathname, extraLinks }: { pathname: string; extraLinks: No
                 openKey="producto"
                 current={mobileSection}
                 setCurrent={setMobileSection}
-                links={productLinks}
+                links={stories ? [...productLinks, stories] : productLinks}
                 onNavigate={() => setMobileOpen(false)}
               />
               <MobileAccordion
@@ -300,15 +360,26 @@ function Navigation({ pathname, extraLinks }: { pathname: string; extraLinks: No
                 links={solutionLinks}
                 onNavigate={() => setMobileOpen(false)}
               />
-              {[...topLevelLinks, ...extraLinks].map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileOpen(false)}
-                  className="block px-3 py-3 text-sm font-semibold text-gray-800 hover:bg-violet-50 hover:text-violet-700 rounded-lg transition-colors"
-                >
-                  {link.label}
-                </Link>
+              {topLevelLinks.map((link) => (
+                <Fragment key={link.href}>
+                  {link.href === CONTACT_HREF && resources && (
+                    <MobileAccordion
+                      title={resources.label}
+                      openKey="recursos"
+                      current={mobileSection}
+                      setCurrent={setMobileSection}
+                      links={resources.links}
+                      onNavigate={() => setMobileOpen(false)}
+                    />
+                  )}
+                  <Link
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="block px-3 py-3 text-sm font-semibold text-gray-800 hover:bg-violet-50 hover:text-violet-700 rounded-lg transition-colors"
+                  >
+                    {link.label}
+                  </Link>
+                </Fragment>
               ))}
               <div className="pt-3 mt-2 border-t border-gray-100 space-y-2">
                 <a

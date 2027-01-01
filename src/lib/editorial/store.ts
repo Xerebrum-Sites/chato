@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { URLS } from "@/lib/config";
 import { getMessages } from "./messages";
 import type { SeoContext } from "./seo";
-import { buildSite, sectionLinks, type Site } from "./site";
+import { buildSite, navSections, sectionLinks, type Site } from "./site";
 import type { Snapshot } from "./types";
 
 /**
@@ -56,4 +56,10 @@ export function getSeoContext(): SeoContext {
 export function getSectionLinks() {
   const site = getSite();
   return sectionLinks(site, getMessages(site.snapshot.locale.code).nav);
+}
+
+/** Secciones agrupadas como las muestra el menú: casos con Producto, el resto bajo "Recursos". */
+export function getNavSections() {
+  const site = getSite();
+  return navSections(site, getMessages(site.snapshot.locale.code).nav);
 }

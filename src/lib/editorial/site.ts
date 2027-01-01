@@ -9,6 +9,7 @@ import type { Author, Category, Post, Review, Snapshot, Story, Tag } from "./typ
 
 export const PAGE_SIZE = 12;
 export const HOME_REVIEWS_LIMIT = 6;
+export const HOME_STORIES_LIMIT = 3;
 
 export const SECTION_PATHS = {
   blog: "/blog/",
@@ -242,6 +243,54 @@ export function sectionLinks(
   if (site.has.releases) links.push({ label: labels.releases, href: SECTION_PATHS.releases });
   if (site.has.stories) links.push({ label: labels.stories, href: SECTION_PATHS.stories });
   return links;
+}
+
+export interface NavItem {
+  label: string;
+  href: string;
+  description?: string;
+}
+
+/** Textos de la navegación editorial: nombres de las secciones, del grupo y una línea de apoyo de cada una. */
+export interface NavLabels {
+  blog: string;
+  releases: string;
+  stories: string;
+  /** Nombre del grupo del menú que reúne el contenido de lectura (blog, novedades y lo que se sume). */
+  resources: string;
+  hints: { blog: string; releases: string; stories: string };
+}
+
+export interface NavSections {
+  /** Casos de éxito: cuelga del menú Producto. `null` si no hay casos publicados. */
+  stories: NavItem | null;
+  /** Grupo de contenido de lectura. `null` si ninguna de sus secciones tiene contenido. */
+  resources: { label: string; links: NavItem[] } | null;
+}
+
+/**
+ * Cómo se agrupan las secciones en el menú: los casos de éxito van con Producto y el resto del
+ * contenido, en un grupo propio. Sumar una sección al grupo es agregar una línea acá.
+ */
+export function navSections(site: Pick<Site, "has">, labels: NavLabels): NavSections {
+  const links: NavItem[] = [];
+  if (site.has.blog) links.push({ label: labels.blog, href: SECTION_PATHS.blog, description: labels.hints.blog });
+  if (site.has.releases) links.push({ label: labels.releases, href: SECTION_PATHS.releases, description: labels.hints.releases });
+  return {
+    stories: site.has.stories
+      ? { label: labels.stories, href: SECTION_PATHS.stories, description: labels.hints.stories }
+      : null,
+    resources: links.length ? { label: labels.resources, links } : null,
+  };
+}
+
+/** Casos para la home: primero los destacados y, dentro de cada grupo, del más nuevo al más viejo. */
+export function featuredStories(site: Pick<Site, "stories">, limit = HOME_STORIES_LIMIT): Story[] {
+  return site.stories
+    .map((story, index) => ({ story, index }))
+    .sort((a, b) => Number(!!b.story.is_featured) - Number(!!a.story.is_featured) || a.index - b.index)
+    .slice(0, limit)
+    .map(({ story }) => story);
 }
 
 // ---------------------------------------------------------------------------
